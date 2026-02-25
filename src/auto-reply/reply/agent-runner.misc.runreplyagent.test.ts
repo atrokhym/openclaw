@@ -1397,8 +1397,8 @@ describe("runReplyAgent fallback reasoning tags", () => {
     });
     runWithModelFallbackMock.mockImplementationOnce(
       async ({ run }: RunWithModelFallbackParams) => ({
-        result: await run("google-gemini-cli", "gemini-3"),
-        provider: "google-gemini-cli",
+        result: await run("google-antigravity", "gemini-3"),
+        provider: "google-antigravity",
         model: "gemini-3",
       }),
     );
@@ -1417,8 +1417,8 @@ describe("runReplyAgent fallback reasoning tags", () => {
       return { payloads: [{ text: "ok" }], meta: {} };
     });
     runWithModelFallbackMock.mockImplementation(async ({ run }: RunWithModelFallbackParams) => ({
-      result: await run("google-gemini-cli", "gemini-3"),
-      provider: "google-gemini-cli",
+      result: await run("google-antigravity", "gemini-3"),
+      provider: "google-antigravity",
       model: "gemini-3",
     }));
 

@@ -5,6 +5,10 @@ import { resolveAgentConfig, resolveAgentEffectiveModelPrimary } from "./agent-s
 import { DEFAULT_MODEL, DEFAULT_PROVIDER } from "./defaults.js";
 import type { ModelCatalogEntry } from "./model-catalog.js";
 import { splitTrailingAuthProfile } from "./model-ref-profile.js";
+import {
+  ANTIGRAVITY_GEMINI_31_FORWARD_COMPAT_CANDIDATES,
+  ANTIGRAVITY_OPUS_46_FORWARD_COMPAT_CANDIDATES,
+} from "./model-forward-compat.js";
 import { normalizeGoogleModelId } from "./models-config.providers.js";
 
 const log = createSubsystemLogger("model-selection");
@@ -418,6 +422,21 @@ export function buildAllowedModelSet(params: {
 
   const allowedKeys = new Set<string>();
   const syntheticCatalogEntries = new Map<string, ModelCatalogEntry>();
+  const configuredProviders = (params.cfg.models?.providers ?? {}) as Record<string, unknown>;
+
+  // Forward-compat models (e.g. gemini-3.1-pro-high synthesized from gemini-3-pro-high)
+  // don't appear in the base model catalog but are valid runtime models.
+  const forwardCompatKeys = new Set([
+    ...ANTIGRAVITY_OPUS_46_FORWARD_COMPAT_CANDIDATES.flatMap((c) => [
+      modelKey("google-antigravity", c.id),
+      ...c.availabilityAliasIds.map((id) => modelKey("google-antigravity", id)),
+    ]),
+    ...ANTIGRAVITY_GEMINI_31_FORWARD_COMPAT_CANDIDATES.flatMap((c) => [
+      modelKey("google-antigravity", c.id),
+      ...c.availabilityAliasIds.map((id) => modelKey("google-antigravity", id)),
+    ]),
+  ]);
+
   for (const raw of rawAllowlist) {
     const parsed = parseModelRef(String(raw), params.defaultProvider);
     if (!parsed) {
@@ -434,6 +453,15 @@ export function buildAllowedModelSet(params: {
         name: parsed.model,
         provider: parsed.provider,
       });
+    }
+
+    // Additionally allow forward-compat and configured-provider models
+    if (forwardCompatKeys.has(key)) {
+      allowedKeys.add(key);
+    }
+    const providerKey = normalizeProviderId(parsed.provider);
+    if (configuredProviders[providerKey] != null) {
+      allowedKeys.add(key);
     }
   }
 

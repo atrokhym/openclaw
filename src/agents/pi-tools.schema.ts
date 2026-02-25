@@ -87,7 +87,9 @@ export function normalizeToolParameters(
   const isGeminiProvider =
     options?.modelProvider?.toLowerCase().includes("google") ||
     options?.modelProvider?.toLowerCase().includes("gemini");
-  const isAnthropicProvider = options?.modelProvider?.toLowerCase().includes("anthropic");
+  const isAnthropicProvider =
+    options?.modelProvider?.toLowerCase().includes("anthropic") ||
+    options?.modelProvider?.toLowerCase().includes("google-antigravity");
   const isXai = isXaiProvider(options?.modelProvider, options?.modelId);
 
   function applyProviderCleaning(s: unknown): unknown {
